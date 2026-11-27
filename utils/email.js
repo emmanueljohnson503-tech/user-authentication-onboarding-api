@@ -11,11 +11,14 @@ const sendEmail = async (content) => {
         name: "Auth API",
         email: process.env.EMAIL
       },
-      to: [{ name: content.name, email: content.email }],
+      to: [{ 
+        name: content.name,
+        email: content.email
+     }],
       subject: content.subject,
       htmlContent: content.htmlContent
     });
-    console.log('Email sent successfully');
+    console.log('Email sent successfully, response.messageId');
   } catch (error) {
     console.error('Error sending email:', error.message);
   }

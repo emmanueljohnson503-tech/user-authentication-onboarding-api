@@ -98,7 +98,7 @@ exports.verifyEmail = async (req, res) => {
     user.isEmailVerified = true;
     user.emailVerificationCode = undefined;
     user.emailVerificationExpires = undefined;
-    
+
     await user.save();
 
     res.status(200).json({
@@ -114,19 +114,18 @@ exports.verifyEmail = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { error } = loginSchema.validate(req.body);
-    if (error) {
-      return res.status(400).json({
-        message: error.details[0].message
-      });
-    }
-
     const { email, password } = req.body;
-
     const user = await userModel.findOne({ email: email.toLowerCase() });
     if (!user) {
       return res.status(400).json({
         message: 'Invalid email or password'
+      });
+    }
+
+    const { error } = loginSchema.validate(req.body);
+    if (error) {
+      return res.status(400).json({
+        message: error.message
       });
     }
 
@@ -170,16 +169,15 @@ exports.login = async (req, res) => {
 
 exports.forgotPassword = async (req, res) => {
   try {
+    const { email } = req.body;
+    const user = await userModel.findOne({ email: email.toLowerCase() });
     const { error } = forgotPasswordSchema.validate(req.body);
     if (error) {
       return res.status(400).json({
-        message: error.details[0].message
+        message: error.message
       });
     }
-
-    const { email } = req.body;
-    const user = await userModel.findOne({ email: email.toLowerCase() });
-
+    
     if (user) {
       const otp = otp_generator.generate(6, { lowerCaseAlphabets: false, upperCaseAlphabets: false, specialChars: false });
 
@@ -210,19 +208,18 @@ exports.forgotPassword = async (req, res) => {
 
 exports.resetPassword = async (req, res) => {
   try {
-    const { error } = resetPasswordSchema.validate(req.body);
-    if (error) {
-      return res.status(400).json({
-        message: error.details[0].message
-      });
-    }
-
     const { code, password } = req.body;
-
     const user = await userModel.findOne({
       passwordResetCode: code,
       passwordResetExpires: { $gt: Date.now() }
     });
+
+     const { error } = resetPasswordSchema.validate(req.body);
+    if (error) {
+      return res.status(400).json({
+        message: error.message
+      });
+    }
 
     if (!user) {
       return res.status(400).json({
@@ -251,13 +248,6 @@ exports.resetPassword = async (req, res) => {
 
 exports.completeOnboarding = async (req, res) => {
   try {
-    const { error } = onboardingSchema.validate(req.body);
-    if (error) {
-      return res.status(400).json({
-        message: error.details[0].message
-      });
-    }
-
     const { phoneNumber, gender, dateOfBirth, profilePicture } = req.body;
 
     const user = await userModel.findById(req.user._id);
@@ -267,6 +257,12 @@ exports.completeOnboarding = async (req, res) => {
       });
     }
 
+    const { error } = onboardingSchema.validate(req.body);
+    if (error) {
+      return res.status(400).json({
+        message: error.message
+      });
+    }
     user.phoneNumber = phoneNumber;
     user.gender = gender;
     user.dateOfBirth = dateOfBirth;

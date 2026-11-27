@@ -12,8 +12,9 @@ exports.authenticate = async (req, res, next) => {
     }
 
     const token = auth.split(' ')[1];
+    
     const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
-
+    // console.log(decodedToken)
     const user = await userModel.findById(decodedToken.id);
     if (!user) {
       return res.status(401).json({
