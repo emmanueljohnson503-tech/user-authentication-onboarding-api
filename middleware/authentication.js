@@ -1,0 +1,32 @@
+const jwt = require('jsonwebtoken');
+const userModel = require('../Models/user');
+
+exports.authenticate = async (req, res, next) => {
+  try {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      return res.status(401).json({
+        message: "Auth not found"
+      });
+    }
+
+    const token = auth.split(' ')[1];
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+
+    const user = await userModel.findById(decodedToken.id);
+    if (!user) {
+      return res.status(401).json({
+        message: 'Auth Failed: User not found'
+      });
+    }
+
+    req.user = user;
+    next();
+
+  } catch (error) {
+    res.status(401).json({
+      message: 'Not authorized'
+    });
+  }
+};
